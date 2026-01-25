@@ -14,7 +14,7 @@
 //==============================================================================
 /**
 */
-class NewProjectAudioProcessorEditor  : public juce::AudioProcessorEditor
+class NewProjectAudioProcessorEditor  : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     NewProjectAudioProcessorEditor (NewProjectAudioProcessor&);
@@ -28,6 +28,25 @@ private:
     // This reference is provided as a quick way for your editor to
     // access the processor object that created it.
     NewProjectAudioProcessor& audioProcessor;
+
+    void timerCallback() override;
+
+    // Editor side copy of the FFT
+    std::array<float, NewProjectAudioProcessor::fftBins> spectrum{};
+
+    // Dividing bands
+    float lowBand = 0.0f;
+    float midBand = 0.0f;
+    float highBand = 0.0f;
+    // For smooth visual decay
+    float lowSmooth = 0.0f;
+    float midSmooth = 0.0f;
+    float highSmooth = 0.0f;
+
+    const juce::Colour THEME_BLACK { juce::uint8(24), juce::uint8(24), juce::uint8(24) };
+    const juce::Colour THEME_COL1 { juce::uint8(114), juce::uint8(44), juce::uint8(34) };
+    const juce::Colour THEME_COL2 { juce::uint8(120), juce::uint8(44), juce::uint8(44) };
+    const juce::Colour THEME_COL3 { juce::uint8(186), juce::uint8(84), juce::uint8(24) };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (NewProjectAudioProcessorEditor)
 };

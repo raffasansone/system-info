@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<JUCERPROJECT id="ysdfFp" name="MostUseless" projectType="audioplug" useAppConfig="0"
+<JUCERPROJECT id="ysdfFp" name="UsefulVisualizer" projectType="audioplug" useAppConfig="0"
               addUsingNamespaceToJuceHeader="0" displaySplashScreen="1" jucerFormatVersion="1"
               cppLanguageStandard="17" companyWebsite="www.raffaelesansone.com"
-              pluginManufacturer="raffasansone" bundleIdentifier="com.raffasansone.TriumvirateBass"
-              aaxIdentifier="com.raffasansone.TriumvirateBass" pluginVST3Category="Distortion"
+              pluginManufacturer="raffasansone" bundleIdentifier="com.raffasansone.UsefulVisualizer"
+              aaxIdentifier="com.raffasansone.UsefulVisualizer" pluginVST3Category="Distortion"
               version="0.0.1" companyName="raffasansone" pluginManufacturerCode="RFSN"
               pluginCode="USLS">
-  <MAINGROUP id="iexqZ3" name="MostUseless">
+  <MAINGROUP id="iexqZ3" name="UsefulVisualizer">
     <GROUP id="{4AEC37ED-FA9D-BD0F-D500-BAAA94C81BD0}" name="Source">
       <FILE id="Y0M9eI" name="PluginProcessor.cpp" compile="1" resource="0"
             file="Source/PluginProcessor.cpp"/>
@@ -22,8 +22,8 @@
   <EXPORTFORMATS>
     <VS2019 targetFolder="Builds/VisualStudio2019">
       <CONFIGURATIONS>
-        <CONFIGURATION isDebug="1" name="Debug" targetName="TriumvirateBass"/>
-        <CONFIGURATION isDebug="0" name="Release" targetName="TriumvirateBass"/>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="UsefulVisualizer"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="UsefulVisualizer"/>
       </CONFIGURATIONS>
       <MODULEPATHS>
         <MODULEPATH id="juce_audio_basics" path="./JUCE/modules"/>
@@ -39,6 +39,7 @@
         <MODULEPATH id="juce_audio_plugin_client" path="JUCE/modules"/>
         <MODULEPATH id="juce_audio_processors" path="JUCE/modules"/>
         <MODULEPATH id="juce_audio_utils" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="JUCE/modules"/>
       </MODULEPATHS>
     </VS2019>
     <VS2022 targetFolder="Builds/VisualStudio2022">
@@ -60,6 +61,7 @@
         <MODULEPATH id="juce_audio_plugin_client" path="JUCE/modules"/>
         <MODULEPATH id="juce_audio_processors" path="JUCE/modules"/>
         <MODULEPATH id="juce_audio_utils" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="JUCE/modules"/>
       </MODULEPATHS>
     </VS2022>
     <XCODE_MAC targetFolder="Builds/MacOSX">
@@ -81,6 +83,7 @@
         <MODULEPATH id="juce_audio_plugin_client" path="JUCE/modules"/>
         <MODULEPATH id="juce_audio_processors" path="JUCE/modules"/>
         <MODULEPATH id="juce_audio_utils" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="JUCE/modules"/>
       </MODULEPATHS>
     </XCODE_MAC>
   </EXPORTFORMATS>
@@ -91,6 +94,8 @@
     <MODULE id="juce_audio_plugin_client" showAllCode="1" useLocalCopy="0"
             useGlobalPath="0"/>
     <MODULE id="juce_audio_processors" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_processors_headless" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="0"/>
     <MODULE id="juce_audio_utils" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
     <MODULE id="juce_core" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
     <MODULE id="juce_data_structures" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>

@@ -19,6 +19,11 @@ class NewProjectAudioProcessor  : public juce::AudioProcessor
                             #endif
 {
 public:
+
+    static constexpr int fftOrder = 9;
+    static constexpr int fftSize = 1 << fftOrder; // 2^9 = 512 samples
+    static constexpr int fftBins = fftSize / 2; // 256 FFT bins
+
     //==============================================================================
     NewProjectAudioProcessor();
     ~NewProjectAudioProcessor() override;
@@ -56,7 +61,19 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    std::array<float, fftBins> publishedSpectrum{};
+    std::atomic<bool> spectrumReady{ false };
+
 private:
+
+    juce::dsp::FFT fft{ fftOrder };
+    juce::dsp::WindowingFunction<float> window{
+        fftSize, juce::dsp::WindowingFunction<float>::hann
+    };
+
+    std::array<float, fftSize * 2> fftBuffer{};
+    int fftIndex = 0;
+
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (NewProjectAudioProcessor)
 };
