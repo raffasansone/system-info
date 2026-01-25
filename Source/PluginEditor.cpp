@@ -10,13 +10,13 @@
 #include "PluginEditor.h"
 #include <chrono>
 
-#if JUCE_WINDOWS
- #include "Windows.h"
- #include "processthreadsapi.h"
-#endif
+//#if JUCE_WINDOWS
+// #include "Windows.h"
+// #include "processthreadsapi.h"
+//#endif
 
 //==============================================================================
-NewProjectAudioProcessorEditor::NewProjectAudioProcessorEditor (NewProjectAudioProcessor& p)
+UsefulVisualizerAudioProcessorEditor::UsefulVisualizerAudioProcessorEditor (UsefulVisualizerAudioProcessor& p)
     : AudioProcessorEditor (&p), audioProcessor (p)
 {
     // Make sure that before the constructor has finished, you've set the
@@ -26,12 +26,12 @@ NewProjectAudioProcessorEditor::NewProjectAudioProcessorEditor (NewProjectAudioP
     startTimerHz(30);
 }
 
-NewProjectAudioProcessorEditor::~NewProjectAudioProcessorEditor()
+UsefulVisualizerAudioProcessorEditor::~UsefulVisualizerAudioProcessorEditor()
 {
 }
 
 //==============================================================================
-void NewProjectAudioProcessorEditor::paint (juce::Graphics& g)
+void UsefulVisualizerAudioProcessorEditor::paint (juce::Graphics& g)
 {
     g.fillAll (THEME_BLACK);
 
@@ -99,13 +99,13 @@ void NewProjectAudioProcessorEditor::paint (juce::Graphics& g)
 
 }
 
-void NewProjectAudioProcessorEditor::resized()
+void UsefulVisualizerAudioProcessorEditor::resized()
 {
     // This is generally where you'll want to lay out the positions of any
     // subcomponents in your editor..
 }
 
-void NewProjectAudioProcessorEditor::timerCallback()
+void UsefulVisualizerAudioProcessorEditor::timerCallback()
 {
     // Exchange will get back the old value, which is true only 
     // if processor computation is ready, and sets it back to false.
@@ -116,7 +116,7 @@ void NewProjectAudioProcessorEditor::timerCallback()
         lowBand = midBand = highBand = 0.0f;
 
         const double sr = audioProcessor.getSampleRate();
-        const double hzPerBin = sr / NewProjectAudioProcessor::fftSize;
+        const double hzPerBin = sr / UsefulVisualizerAudioProcessor::fftSize;
 
         for (int bin = 1; bin < spectrum.size(); ++bin)
         {

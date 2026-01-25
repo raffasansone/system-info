@@ -17,7 +17,10 @@ SET "de_projectdir=%cd%"
 SET "de_projectdrive=%~d0"
 
 :: this replaces the call "c:\Program Files (x86)\Microsoft Visual Studio 14.0\VC\bin\vcvars32.bat"
-call "%vsdir%\Common7\Tools\VsDevCmd.bat"
+call "%vsdir%\Common7\Tools\VsDevCmd.bat" -arch=amd64 -host_arch=amd64
+::call "%vsdir%\VC\Auxiliary\Build\vcvarsall.bat" amd64
+
+where msbuild
 
 :: restore the drive letter after VsDevCmd.bat sets it to C:
 %de_projectdrive%
