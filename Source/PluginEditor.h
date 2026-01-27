@@ -43,10 +43,17 @@ private:
     float midSmooth = 0.0f;
     float highSmooth = 0.0f;
 
-    const juce::Colour THEME_BLACK { juce::uint8(24), juce::uint8(24), juce::uint8(24) };
-    const juce::Colour THEME_COL1 { juce::uint8(114), juce::uint8(44), juce::uint8(34) };
-    const juce::Colour THEME_COL2 { juce::uint8(120), juce::uint8(44), juce::uint8(44) };
-    const juce::Colour THEME_COL3 { juce::uint8(186), juce::uint8(84), juce::uint8(24) };
+    double visualizerPhase = 0.0;
+    juce::Image trailBuffer;
+
+    juce::Colour THEME_BLACK { juce::uint8(24), juce::uint8(24), juce::uint8(24) };
+    juce::Colour THEME_COL1 { juce::uint8(206), juce::uint8(106), juce::uint8(106) };
+    juce::Colour THEME_COL2 { juce::uint8(128), juce::uint8(228), juce::uint8(128) };
+    juce::Colour THEME_COL3 { juce::uint8(189), juce::uint8(189), juce::uint8(289) };
+
+    std::vector<float*> rawBands{ &lowBand, &midBand, &highBand };
+    std::vector<float*> smoothedBands{ &lowSmooth, &midSmooth, &highSmooth };
+    std::vector<juce::Colour*> themeColours{ &THEME_COL1, &THEME_COL2, &THEME_COL3 };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (UsefulVisualizerAudioProcessorEditor)
 };
