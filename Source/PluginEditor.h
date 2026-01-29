@@ -44,9 +44,16 @@ private:
     float highSmooth = 0.0f;
 
     double visualizerPhase = 0.0;
-    juce::Image trailBuffer;
+    juce::Image trailBuffer; // continuously fading buffer
 
-    juce::Colour THEME_BLACK { juce::uint8(24), juce::uint8(24), juce::uint8(24) };
+    static constexpr int numTrailFrames = 3;
+    static constexpr float framesFade[numTrailFrames] = { 1.0f, 0.5f, 0.2f };
+    //static constexpr int numTrailFrames = 1;
+    //static constexpr float framesFade[numTrailFrames] = { 1.0f };
+    std::array<juce::Image, numTrailFrames> trailFrames; // finite persistance buffer
+    int currentFrame = 0;
+    float scaleTransform = 0.25f;
+
     juce::Colour THEME_COL1 { juce::uint8(206), juce::uint8(106), juce::uint8(106) };
     juce::Colour THEME_COL2 { juce::uint8(128), juce::uint8(228), juce::uint8(128) };
     juce::Colour THEME_COL3 { juce::uint8(189), juce::uint8(189), juce::uint8(289) };

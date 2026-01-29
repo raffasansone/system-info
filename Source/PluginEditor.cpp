@@ -18,7 +18,7 @@ UsefulVisualizerAudioProcessorEditor::UsefulVisualizerAudioProcessorEditor (Usef
     // editor's size to whatever you need it to be.
     setSize (700, 400);
     
-    startTimerHz(30);
+    startTimerHz(25);
 }
 
 UsefulVisualizerAudioProcessorEditor::~UsefulVisualizerAudioProcessorEditor()
@@ -44,15 +44,17 @@ void UsefulVisualizerAudioProcessorEditor::paint (juce::Graphics& g)
     smooth(midBand, midSmooth);
     smooth(highBand, highSmooth);
 
+    static float deg_120 = juce::MathConstants<float>::twoPi / 3.0f;
+
 
 
     // VIS 1
 
-    g.fillAll (THEME_BLACK);
+    //g.fillAll (THEME_BLACK);
     auto area = getLocalBounds().reduced(42);
     int bandwidth = area.getWidth() / 7;
 
-    auto drawBand = [&](int index, float value, juce::Colour colour)
+    auto drawBand = [&area, &bandwidth](int index, float value, juce::Colour colour, juce::Graphics& gr)
         {
             auto band = area.withWidth(bandwidth)
                 .withX(area.getX() + index * bandwidth);
@@ -60,16 +62,16 @@ void UsefulVisualizerAudioProcessorEditor::paint (juce::Graphics& g)
             float h = juce::jlimit(0.0f, 1.0f, value * 0.001f)
                 * band.getHeight();
 
-            g.setColour(colour);
-            g.fillRect(band.removeFromBottom((int)h).removeFromLeft((int) bandwidth*0.9).removeFromRight((int) bandwidth*0.9));
+            gr.setColour(colour);
+            gr.fillRect(band.removeFromBottom((int)h).removeFromLeft((int) bandwidth*0.9).removeFromRight((int) bandwidth*0.9));
         };
 
-    // Skip band slot 0 to center the visualizer
-    drawBand(1, lowSmooth, THEME_COL1);
-    drawBand(2, (lowSmooth+midSmooth)/2.f, THEME_COL2);
-    drawBand(3, midSmooth, THEME_COL3);
-    drawBand(4, (midSmooth + highSmooth) / 2.f, THEME_COL2);
-    drawBand(5, highSmooth, THEME_COL1);
+    //// Skip band slot 0 to center the visualizer
+    //drawBand(1, lowSmooth, THEME_COL1);
+    //drawBand(2, (lowSmooth+midSmooth)/2.f, THEME_COL2);
+    //drawBand(3, midSmooth, THEME_COL3);
+    //drawBand(4, (midSmooth + highSmooth) / 2.f, THEME_COL2);
+    //drawBand(5, highSmooth, THEME_COL1);
 
 
 
@@ -88,7 +90,7 @@ void UsefulVisualizerAudioProcessorEditor::paint (juce::Graphics& g)
     //for (int i = 0; i < 3; ++i)
     //{
     //    float magnitude = *smoothedBands.at(i) / 500.f; // already smoothed
-    //    float angle = (float)visualizerPhase + i * juce::MathConstants<float>::twoPi / 3.0f;
+    //    float angle = (float)visualizerPhase + i * deg_120;
     //    float sinAngle = sin(angle);
     //    float cosAngle = cos(angle);
 
@@ -142,9 +144,55 @@ void UsefulVisualizerAudioProcessorEditor::paint (juce::Graphics& g)
 
 
 
+    // VIS 3
+    g.fillAll(juce::Colours::black);
+
+    currentFrame = (currentFrame + 1) % numTrailFrames;
+
+    // Clear the frame we’re about to reuse
+    trailFrames[currentFrame].clear(trailFrames[currentFrame].getBounds(),
+        juce::Colours::transparentBlack);
+
+    // Shrink frame
+    juce::Graphics tg(trailFrames[currentFrame]);
+    tg.addTransform(juce::AffineTransform::scale(scaleTransform));
+
+    auto centre = getLocalBounds().getCentre().toFloat();
+
+    float hue = std::fmod(visualizerPhase * 0.05f, 1.0f);
+    
+    tg.setColour(juce::Colour::fromHSV(hue, 1.f, 1.f, 0.5f));
+
+    // TODO don't use drawBand, use vectorscope
+    drawBand(2, (lowSmooth+midSmooth)/2.f, THEME_COL2, tg);
+
+    for (int i = 0; i < numTrailFrames; ++i)
+    {
+        int index = (currentFrame - i + numTrailFrames) % numTrailFrames;
+
+        g.setOpacity(framesFade[index]);
+  
+        float scale = 1.0f + index * 0.005f; 
+        
+        // subtle outward growth
+        juce::AffineTransform t =
+            juce::AffineTransform::translation(-centre.x, -centre.y)
+            .scaled(scale, scale)
+            .translated(centre.x, centre.y);
+
+        // Upsample (rendered at half resolution)
+        juce::RectanglePlacement placement(juce::RectanglePlacement::stretchToFit);
+
+        t = t.followedBy(placement.getTransformToFit(trailFrames[index].getBounds().toFloat(),
+                getLocalBounds().toFloat()));
+        g.drawImageTransformed(trailFrames[index], t, false);
+    }
+
+    g.setOpacity(1.0f);
+
     // Clock
     g.setColour (juce::Colours::white); 
-    g.setFont (38.0f);
+    g.setFont (40.0f);
     auto time_now = std::chrono::system_clock::now();
     std::time_t time_t_now = std::chrono::system_clock::to_time_t(time_now);
     g.drawFittedText(juce::String(std::ctime(&time_t_now)), getLocalBounds().reduced(10), juce::Justification::bottomRight, 1);
@@ -156,6 +204,9 @@ void UsefulVisualizerAudioProcessorEditor::resized()
         getWidth(),
         getHeight(),
         true);
+
+    for (auto& img : trailFrames)
+        img = juce::Image(juce::Image::ARGB, getWidth() * scaleTransform, getHeight() * scaleTransform, true);
 }
 
 void UsefulVisualizerAudioProcessorEditor::timerCallback()
