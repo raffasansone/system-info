@@ -139,11 +139,13 @@ void UsefulVisualizerAudioProcessor::processBlock (juce::AudioBuffer<float>& buf
         buffer.clear (i, 0, buffer.getNumSamples());
 
     const int numSamples = buffer.getNumSamples();
-    //for (int channel = 0; channel < totalNumInputChannels; ++channel)
-    //{
-    const auto* channelDataL = buffer.getReadPointer (/*channel*/ 0);
-    const auto* channelDataR = buffer.getReadPointer (/*channel*/ 1);
 
+    const auto* channelDataL = buffer.getReadPointer (/*channel*/ 0);
+    const auto* channelDataR = buffer.getNumChannels() == 1 ? channelDataL : buffer.getReadPointer (/*channel*/ 1);
+
+    // Copy entire audio buffer to queue
+    pushScopeSamples(channelDataL, channelDataR, numSamples);
+    
     for (int i = 0; i < numSamples; ++i) 
     {
         fftBuffer[fftIndex++] = (channelDataL[i] + channelDataR[i]) * 2.f;
@@ -163,7 +165,6 @@ void UsefulVisualizerAudioProcessor::processBlock (juce::AudioBuffer<float>& buf
             fftIndex = 0;
         }
     }
-    //}
 }
 
 //==============================================================================
@@ -196,4 +197,30 @@ void UsefulVisualizerAudioProcessor::setStateInformation (const void* data, int 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new UsefulVisualizerAudioProcessor();
+}
+
+void UsefulVisualizerAudioProcessor::pushScopeSamples(const float* left, const float* right, int numSamples) {
+    int start1, size1, start2, size2;
+    scopeFifo.prepareToWrite(numSamples, start1, size1, start2, size2);
+
+    if (size1 + size2 < numSamples) {
+        // We don't care about old samples, reset the whole buffer when it's full
+        scopeFifo.reset();
+        scopeFifo.prepareToWrite(size1+size2, start1, size1, start2, size2);
+    }
+
+    if (size1 > 0)
+    {
+        juce::FloatVectorOperations::copy(scopeBufferL.data() + start1, left, size1);
+        juce::FloatVectorOperations::copy(scopeBufferR.data() + start1, right, size1);
+    }
+
+    if (size2 > 0)
+    {
+        juce::FloatVectorOperations::copy(scopeBufferL.data() + start2, left + size1, size2);
+        juce::FloatVectorOperations::copy(scopeBufferR.data() + start2, right + size1, size2);
+    }
+
+    scopeFifo.finishedWrite(size1+size2);
+
 }

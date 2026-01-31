@@ -30,6 +30,9 @@ private:
     UsefulVisualizerAudioProcessor& audioProcessor;
 
     void timerCallback() override;
+    void updateScopePath();
+    void buildPath(const std::vector<float>& L, const std::vector<float>& R);
+
 
     // Editor side copy of the FFT
     std::array<float, UsefulVisualizerAudioProcessor::fftBins> spectrum{};
@@ -42,6 +45,10 @@ private:
     float lowSmooth = 0.0f;
     float midSmooth = 0.0f;
     float highSmooth = 0.0f;
+
+    // Editor side copy of time domain samples
+    juce::Path scopePath;
+    std::vector<float> scopeL, scopeR;
 
     double visualizerPhase = 0.0;
     juce::Image trailBuffer; // continuously fading buffer

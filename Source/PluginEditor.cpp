@@ -161,10 +161,10 @@ void UsefulVisualizerAudioProcessorEditor::paint (juce::Graphics& g)
 
     float hue = std::fmod(visualizerPhase * 0.05f, 1.0f);
     
+    // Paint calculated vectorscope
+    float magnitude = *smoothedBands.at(1) / 500.f;
     tg.setColour(juce::Colour::fromHSV(hue, 1.f, 1.f, 0.5f));
-
-    // TODO don't use drawBand, use vectorscope
-    drawBand(2, (lowSmooth+midSmooth)/2.f, THEME_COL2, tg);
+    tg.strokePath(scopePath, juce::PathStrokeType(1.0f * magnitude));
 
     for (int i = 0; i < numTrailFrames; ++i)
     {
@@ -172,7 +172,7 @@ void UsefulVisualizerAudioProcessorEditor::paint (juce::Graphics& g)
 
         g.setOpacity(framesFade[index]);
   
-        float scale = 1.0f + index * 0.005f; 
+        float scale = 1.0f + index * 0.008f; 
         
         // subtle outward growth
         juce::AffineTransform t =
@@ -211,6 +211,11 @@ void UsefulVisualizerAudioProcessorEditor::resized()
 
 void UsefulVisualizerAudioProcessorEditor::timerCallback()
 {
+    // Time domain
+    updateScopePath();
+    
+    // FFT:
+    
     // Exchange will get back the old value, which is true only 
     // if processor computation is ready, and sets it back to false.
     if (audioProcessor.spectrumReady.exchange(false, std::memory_order_acquire))
@@ -236,4 +241,60 @@ void UsefulVisualizerAudioProcessorEditor::timerCallback()
     visualizerPhase += 0.03;
 
     repaint();
+}
+
+void UsefulVisualizerAudioProcessorEditor::updateScopePath()
+{
+    auto& proc = audioProcessor; // your processor reference
+
+    int available = proc.scopeFifo.getNumReady();
+
+    if (available == 0)
+        return;
+
+    scopeL.resize(available);
+    scopeR.resize(available);
+
+    int start1, size1, start2, size2;
+    proc.scopeFifo.prepareToRead(available, start1, size1, start2, size2);
+
+    if (size1 > 0)
+    {
+        std::copy_n(proc.scopeBufferL.data() + start1, size1, scopeL.data());
+        std::copy_n(proc.scopeBufferR.data() + start1, size1, scopeR.data());
+    }
+
+    if (size2 > 0)
+    {
+        std::copy_n(proc.scopeBufferL.data() + start2, size2, scopeL.data() + size1);
+        std::copy_n(proc.scopeBufferR.data() + start2, size2, scopeR.data() + size1);
+    }
+
+    proc.scopeFifo.finishedRead(size1 + size2);
+
+    buildPath(scopeL, scopeR);
+}
+
+void UsefulVisualizerAudioProcessorEditor::buildPath(const std::vector<float>& L,
+    const std::vector<float>& R)
+{
+    auto area = getLocalBounds().toFloat();
+    auto centre = area.getCentre();
+    float scale = std::min(area.getWidth(), area.getHeight()) * 0.85f;
+
+    scopePath.clear();
+
+    for (size_t i = 0; i < L.size(); ++i)
+    {
+        float x = (L[i] + R[i]) * 0.5f;  // mid
+        float y = (L[i] - R[i]) * 0.8f;  // side
+
+        float px = centre.x + x * scale;
+        float py = centre.y - y * scale;
+
+        if (i == 0)
+            scopePath.startNewSubPath(px, py);
+        else
+            scopePath.lineTo(px, py);
+    }
 }

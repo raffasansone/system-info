@@ -19,10 +19,16 @@ class UsefulVisualizerAudioProcessor  : public juce::AudioProcessor
                             #endif
 {
 public:
-
+    // FFT
     static constexpr int fftOrder = 9;
     static constexpr int fftSize = 1 << fftOrder; // 2^9 = 512 samples
     static constexpr int fftBins = fftSize / 2; // 256 FFT bins
+    // Time-domain
+    static constexpr int scopeFifoSize = 2048;
+
+    juce::AbstractFifo scopeFifo{ scopeFifoSize };
+    std::array<float, scopeFifoSize> scopeBufferL{};
+    std::array<float, scopeFifoSize> scopeBufferR{};
 
     //==============================================================================
     UsefulVisualizerAudioProcessor();
@@ -73,6 +79,8 @@ private:
 
     std::array<float, fftSize * 2> fftBuffer{};
     int fftIndex = 0;
+
+    void pushScopeSamples(const float* left, const float* right, int numSamples);
 
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (UsefulVisualizerAudioProcessor)
