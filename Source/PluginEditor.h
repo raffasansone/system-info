@@ -11,6 +11,14 @@
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
 
+enum class VisualizerType
+{
+    Bands,
+    Cubes,
+    Goniometer,
+    NumModes
+};
+
 //==============================================================================
 /**
 */
@@ -23,6 +31,7 @@ public:
     //==============================================================================
     void paint (juce::Graphics&) override;
     void resized() override;
+    void mouseDown(const juce::MouseEvent&) override;
 
 private:
     // This reference is provided as a quick way for your editor to
@@ -68,6 +77,12 @@ private:
     std::vector<float*> rawBands{ &lowBand, &midBand, &highBand };
     std::vector<float*> smoothedBands{ &lowSmooth, &midSmooth, &highSmooth };
     std::vector<juce::Colour*> themeColours{ &THEME_COL1, &THEME_COL2, &THEME_COL3 };
+
+    void drawBands(juce::Graphics& g);
+    void drawCubes(juce::Graphics& g);
+    void drawOscilloscope(juce::Graphics& g);
+
+    VisualizerType currentMode{ VisualizerType::Bands };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (UsefulVisualizerAudioProcessorEditor)
 };
