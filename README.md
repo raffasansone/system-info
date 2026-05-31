@@ -6,4 +6,4 @@ Clicking on the window will cycle between 3 styles:
 - 5 Band Spectrum
 - Abstract cubes
 
-You can build for Windows with setup_pc.bat. Automatic builds for other platforms is not supported (yet).
+You can build for Windows with setup_pc.bat. Automatic builds for other platforms are not supported (yet).
